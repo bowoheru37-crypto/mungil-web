@@ -1,0 +1,14 @@
+{
+  "name": "@mungil/shared-kernel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./contracts": "./src/contracts.mjs",
+    "./events": "./src/event-bus.mjs",
+    "./jobs": "./src/job-state.mjs",
+    "./orchestrator": "./src/job-orchestrator.mjs"
+  },
+  "types": "./src/index.d.ts"
+}
