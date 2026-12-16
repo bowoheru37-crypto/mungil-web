@@ -5,7 +5,6 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
-# Cancel in-progress runs of this workflow on the same branch
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
@@ -22,58 +21,53 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Try to enable GitHub Pages (Actions source) if not yet configured
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
-      # Optional: inject non-secret config from repository Variables
-      # (Settings → Secrets and variables → Actions → Variables)
-      - name: Write runtime config from variables (optional)
+      - name: Prepare static site
         env:
           MUNGIL_API_BASE: ${{ vars.MUNGIL_API_BASE }}
           MUNGIL_ENV: ${{ vars.MUNGIL_ENV }}
           MUNGIL_FEATURE_FLAGS: ${{ vars.MUNGIL_FEATURE_FLAGS }}
         run: |
+          set -e
           mkdir -p _site
-          # Copy static shell assets (root is the site for now)
-          for f in index.html styles.css app.js game-gen.js sw.js manifest.webmanifest server.mjs package.json README.md; do
+          for f in index.html styles.css app.js game-gen.js sw.js manifest.webmanifest icon.svg package.json README.md; do
             if [ -f "$f" ]; then cp "$f" _site/; fi
           done
           if [ -d shared-kernel ]; then cp -r shared-kernel _site/; fi
-          if [ -d public ]; then cp -r public _site/; fi
-          if [ -d docs ]; then mkdir -p _site/docs && cp -r docs/* _site/docs/ 2>/dev/null || true; fi
-          # icons if present
-          for f in icon.svg icon-192.png icon-512.png apple-touch-icon.png; do
+          for f in icon-192.png icon-512.png apple-touch-icon.png; do
             if [ -f "$f" ]; then cp "$f" _site/; fi
           done
-          # Optional public config (never put secrets here)
-          cat > _site/config.json <<EOF
-          {
-            "apiBase": "${MUNGIL_API_BASE:-}",
-            "env": "${MUNGIL_ENV:-production}",
-            "featureFlags": "${MUNGIL_FEATURE_FLAGS:-}"
-          }
-          EOF
-          # Ensure no server-only files leak secrets (none should)
-          echo "Site artifact prepared."
+          # Public runtime config only (never secrets)
+          printf '%s\n' "{" \
+            "  \"apiBase\": \"${MUNGIL_API_BASE:-}\"," \
+            "  \"env\": \"${MUNGIL_ENV:-production}\"," \
+            "  \"featureFlags\": \"${MUNGIL_FEATURE_FLAGS:-}\"" \
+            "}" > _site/config.json
+          echo "=== _site contents ==="
+          find _site -type f | sort
+          test -f _site/index.html
+          test -f _site/app.js
+          test -f _site/game-gen.js
+          test -f _site/styles.css
 
-      # Example: secrets are available as env but MUST NOT be written into public pages
-      # Values are managed by you in Settings → Secrets and variables → Actions → Secrets
-      - name: Validate secrets are present (names only; values never logged)
+      - name: Optional secrets check (names only)
         env:
           MUNGIL_API_TOKEN: ${{ secrets.MUNGIL_API_TOKEN }}
           MUNGIL_ANALYTICS_KEY: ${{ secrets.MUNGIL_ANALYTICS_KEY }}
         run: |
-          missing=""
-          if [ -z "${MUNGIL_API_TOKEN}" ]; then missing="$missing MUNGIL_API_TOKEN"; fi
-          if [ -z "${MUNGIL_ANALYTICS_KEY}" ]; then missing="$missing MUNGIL_ANALYTICS_KEY"; fi
-          if [ -n "$missing" ]; then
-            echo "Optional secrets not set (OK for pure static shell):$missing"
-            echo "Add them later under Settings → Secrets and variables → Actions if needed."
+          if [ -z "${MUNGIL_API_TOKEN}${MUNGIL_ANALYTICS_KEY}" ]; then
+            echo "Optional secrets not set — OK for static shell."
           else
-            echo "Required optional secrets are set (values not printed)."
+            echo "Optional secrets present (values not printed)."
           fi
 
-      - name: Upload artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
