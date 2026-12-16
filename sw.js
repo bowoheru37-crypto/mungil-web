@@ -1,4 +1,4 @@
-const CACHE = 'mungil-web-v1';
+const CACHE = 'mungil-web-v2';
 const SHELL = [
   './',
   './index.html',
@@ -7,22 +7,34 @@ const SHELL = [
   './game-gen.js',
   './manifest.webmanifest',
   './icon.svg',
-  './icon-192.png',
-  './icon-512.png',
   './shared-kernel/index.mjs',
   './shared-kernel/event-bus.mjs',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(async (cache) => {
+      // Add one-by-one so one missing asset does not abort the whole shell
+      await Promise.all(
+        SHELL.map((url) =>
+          cache.add(url).catch(() => {
+            /* optional asset */
+          })
+        )
+      );
+      return self.skipWaiting();
+    })
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k.startsWith('mungil-') && k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k.startsWith('mungil-') && k !== CACHE)
+          .map((k) => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
