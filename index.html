@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101218">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <meta name="description" content="Mungil Web — mobile-first game generator & studio optimized for low-entry Android (Itel A70).">
+  <title>Mungil Web</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="overview" aria-label="Mungil Web beranda">
+        <span class="brand-mark">M</span><span><b>Mungil</b><small>WEB</small></span>
+      </a>
+      <div class="workspace-switch"><span class="workspace-dot"></span><span><b>Workspace utama</b><small>Personal environment</small></span><span class="chevron">⌄</span></div>
+      <nav class="primary-nav" aria-label="Navigasi utama">
+        <p class="nav-caption">WORKSPACE</p>
+        <button class="nav-item active" data-view="overview"><span>⌂</span> Ringkasan</button>
+        <button class="nav-item" data-view="all-tools"><span>▦</span> Semua modul <kbd>⌘ K</kbd></button>
+        <button class="nav-item" data-view="projects"><span>▤</span> Proyek</button>
+        <button class="nav-item" data-view="activity"><span>◷</span> Aktivitas</button>
+        <p class="nav-caption nav-gap">EKOSISTEM</p>
+        <button class="nav-item" data-view="creative"><span>✳</span> Creative Studio</button>
+        <button class="nav-item" data-view="agents"><span>◉</span> AI Agents</button>
+        <button class="nav-item" data-view="workflows"><span>⌘</span> Workflow</button>
+        <button class="nav-item" data-view="engine"><span>⬡</span> QEngine & Mungil</button>
+        <button class="nav-item" data-view="local-ai"><span>◈</span> Local AI</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="system-status"><span class="pulse"></span><span><b>Shell siap digunakan</b><small>Integrasi runtime bertahap</small></span></div>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Pengaturan</button>
+        <div class="profile"><div class="avatar">ME</div><span><b>Local workspace</b><small>Mode mandiri</small></span><span class="more">•••</span></div>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><i>/</i><b id="crumb">Ringkasan</b></div>
+        <div class="top-actions">
+          <label class="searchbox"><span>⌕</span><input id="globalSearch" placeholder="Cari modul atau fitur..." autocomplete="off"><kbd>⌘ K</kbd></label>
+          <button class="icon-btn" id="themeToggle" title="Ganti tema" aria-label="Ganti tema">◐</button>
+          <button class="help-btn" data-view="settings">Bantuan & pengaturan</button>
+        </div>
+      </header>
+      <section id="content" class="content" tabindex="-1"></section>
+      <footer class="footer"><span>Mungil Web <b>•</b> Mobile-first studio</span><span>Low-entry · Responsive · Local-first</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
