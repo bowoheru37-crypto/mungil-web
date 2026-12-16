@@ -37,6 +37,16 @@ node server.mjs
 # open http://localhost:4177
 ```
 
+## GitHub Pages
+
+Deploy otomatis via Actions (`.github/workflows/pages.yml`).
+
+1. Aktifkan **Settings → Pages → Source = GitHub Actions**.
+2. Lihat panduan secret & variable: [docs/GITHUB-PAGES-AND-SECRETS.md](docs/GITHUB-PAGES-AND-SECRETS.md).
+3. Setelah workflow hijau, site: **https://bowoheru37-crypto.github.io/mungil-web/**
+
+Secrets hanya nama yang dipasang di workflow; **value diisi oleh Anda** di Settings.
+
 ## Status
 
 Early focused web track. Not a full production claim. Development continues iteratively with mobile constraints as the highest priority.
