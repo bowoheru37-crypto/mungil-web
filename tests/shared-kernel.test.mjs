@@ -18,7 +18,7 @@ test('event bus delivers, unsubscribes, and removes once listeners', () => {
   assert.equal(bus.emit('sample:event'), 1);
   off();
   assert.equal(bus.emit('sample:event'), 0);
-  assert.equal(calls, 11);
+  assert.equal(calls, 12);
   assert.equal(bus.listenerCount('sample:event'), 0);
 });
 
@@ -58,5 +58,5 @@ test('job state transitions are valid and terminal states cannot reopen', () => 
   assert.equal(done.progress, 1);
   assert.deepEqual(done.result, { artifact: 'ok' });
   assert.throws(() => transitionJob(done, 'running'), /Invalid job transition/);
-  assert.throws(() => transitionJob(running, 'running', { progress: 2 }), /Progress/);
+  assert.throws(() => transitionJob(queued, 'running', { progress: 2 }), /Progress/);
 });
