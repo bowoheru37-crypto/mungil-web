@@ -36,6 +36,8 @@ const VIEWS = {
   play: 'Game Generator',
 };
 
+let scoreRaf = 0;
+
 const state = {
   view: 'overview',
   filter: 'all',
@@ -206,6 +208,8 @@ function render() {
 }
 
 function destroyGen() {
+  if (scoreRaf) cancelAnimationFrame(scoreRaf);
+  scoreRaf = 0;
   if (state.gen) {
     try { state.gen.destroy(); } catch { /* */ }
     state.gen = null;
@@ -223,13 +227,14 @@ function initGen() {
   state.gen.setPrompt(saved || 'game space');
   state.gen.setQuality(state.quality);
   state.gen.start();
+  const generator = state.gen;
   const scoreEl = $('#hudScore');
   const tick = () => {
-    if (!state.gen || !scoreEl) return;
-    scoreEl.textContent = `Skor: ${state.gen.getScore()}`;
-    requestAnimationFrame(tick);
+    if (state.gen !== generator || !scoreEl?.isConnected) return;
+    scoreEl.textContent = `Skor: ${generator.getScore()}`;
+    scoreRaf = requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  scoreRaf = requestAnimationFrame(tick);
 }
 
 function bindContent() {
