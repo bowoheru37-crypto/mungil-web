@@ -20,7 +20,7 @@
 - Added a pull-request CI workflow for Node.js 22 syntax checks and unit tests.
 
 ### Verification
-- GitHub Actions validation is pending until the branch is pushed through a pull request.
+- First GitHub Actions run: syntax checks passed; two newly authored test assertions failed because their expected values did not match the existing event-bus and job-state contracts. The test assertions were corrected on the same branch; rerun is pending on the updated PR head.
 - No physical-device performance or thermal certification is claimed.
 - No production deployment was triggered by this branch.
 
