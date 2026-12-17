@@ -5,6 +5,7 @@
  */
 export function createGameGenerator(canvas, opts = {}) {
   const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+  if (!ctx) throw new Error('Canvas 2D context unavailable');
   let quality = opts.quality || 'low';
   let running = false;
   let raf = 0;
@@ -202,16 +203,18 @@ export function createGameGenerator(canvas, opts = {}) {
     e.preventDefault();
     jump();
   };
-  canvas.addEventListener('pointerdown', onPointer, { passive: false });
-  window.addEventListener('keydown', (e) => {
+  const onKeyDown = (e) => {
     if (e.code === 'Space' || e.code === 'ArrowUp') {
       e.preventDefault();
       jump();
     }
-  });
-
-  const ro = new ResizeObserver(() => resize());
-  ro.observe(canvas);
+  };
+  const onResize = () => resize();
+  canvas.addEventListener('pointerdown', onPointer, { passive: false });
+  window.addEventListener('keydown', onKeyDown);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+  if (ro) ro.observe(canvas);
+  else window.addEventListener('resize', onResize);
 
   reset('');
   return {
@@ -224,7 +227,9 @@ export function createGameGenerator(canvas, opts = {}) {
     destroy() {
       stop();
       canvas.removeEventListener('pointerdown', onPointer);
-      ro.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      if (ro) ro.disconnect();
+      else window.removeEventListener('resize', onResize);
     },
   };
 }
